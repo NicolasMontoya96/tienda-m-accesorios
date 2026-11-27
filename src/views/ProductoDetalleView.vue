@@ -30,7 +30,7 @@
 
         <section class="grid grid-cols-1 md:grid-cols-[1.1fr_1fr] gap-10 items-start py-8">
           <div class="relative aspect-square bg-[#F4F4F4] rounded-lg flex items-center justify-center text-[11px] tracking-wider uppercase text-[#B0B0B0] overflow-hidden">
-            <img v-if="producto.imagen_url" :src="producto.imagen_url" class="w-full h-full object-cover" alt="">
+            <img v-if="producto.imagen_url" :src="producto.imagen_url" class="w-full h-full object-cover" :alt="producto.nombre">
             <span v-else>Foto de producto</span>
             <button
               @click="alternarFavorito(producto.id)"

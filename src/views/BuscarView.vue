@@ -53,50 +53,12 @@
           </div>
 
           <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-7 pb-16">
-            <div
+            <ProductoCard
               v-for="producto in resultados"
               :key="producto.id"
-              class="group flex flex-col gap-2.5 cursor-pointer"
-              @click="verProducto(producto)"
-            >
-              <div class="relative aspect-square bg-[#F7F7F7] rounded-[10px] flex items-center justify-center text-[10px] tracking-wide uppercase text-[#C2C2C2] overflow-hidden">
-                <img
-                  v-if="producto.imagen_url"
-                  :src="producto.imagen_url"
-                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                  :class="{ 'grayscale opacity-70': producto.stock === 0 }"
-                  alt=""
-                >
-                <span v-else>Foto</span>
-
-                <span
-                  v-if="producto.stock === 0"
-                  class="absolute top-2 left-2 bg-black text-white text-[10px] font-bold uppercase tracking-wide px-2 py-1 rounded-full"
-                >Sin stock</span>
-
-                <button
-                  @click.stop="alternarFavorito(producto.id)"
-                  class="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
-                  :aria-label="esFavorito(producto.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
-                    :fill="esFavorito(producto.id) ? '#C9792F' : 'none'"
-                    :stroke="esFavorito(producto.id) ? '#C9792F' : '#111111'"
-                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  ><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                </button>
-              </div>
-              <span class="text-[15px] font-bold leading-snug">{{ producto.nombre }}</span>
-              <span class="text-xs text-[#9A9A9A] -mt-1.5">{{ nombreCategoria(producto.categoria_id) }}</span>
-              <span class="flex items-baseline gap-2">
-                <b class="text-base font-extrabold">${{ formatearPrecio(producto.precio_venta) }}</b>
-              </span>
-              <span
-                class="text-[13px] font-bold -mt-0.5"
-                :class="producto.stock === 0 ? 'text-[#9A9A9A]' : 'text-acento'"
-              >{{ producto.stock === 0 ? 'Agotado' : 'Más información' }}</span>
-            </div>
+              :producto="producto"
+              :categorias="categorias"
+            />
           </div>
         </template>
       </template>
@@ -109,17 +71,14 @@
 
 <script setup>
 import { computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useCatalogo } from '../composables/useCatalogo'
-import { useFavoritos } from '../composables/useFavoritos'
 import SiteHeader from '../components/SiteHeader.vue'
 import SiteFooter from '../components/SiteFooter.vue'
-import { formatearPrecio, nombreCategoria as nombreCategoriaDe } from '../utils/formato'
+import ProductoCard from '../components/ProductoCard.vue'
 
 const route = useRoute()
-const router = useRouter()
 const { productos, categorias, cargando, error, cargarCatalogo } = useCatalogo()
-const { esFavorito, alternarFavorito } = useFavoritos()
 
 const termino = computed(() => route.query.q || '')
 
@@ -128,12 +87,6 @@ const resultados = computed(() => {
   const t = termino.value.toLowerCase()
   return productos.value.filter(p => p.nombre.toLowerCase().includes(t))
 })
-
-const nombreCategoria = (categoriaId) => nombreCategoriaDe(categorias.value, categoriaId)
-
-const verProducto = (producto) => {
-  router.push(`/producto/${producto.id}`)
-}
 
 onMounted(cargarCatalogo)
 

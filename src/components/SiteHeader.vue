@@ -33,7 +33,7 @@
             class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#F7F7F7] text-left"
           >
             <div class="w-9 h-9 shrink-0 bg-[#F4F4F4] rounded-md overflow-hidden flex items-center justify-center">
-              <img v-if="producto.imagen_url" :src="producto.imagen_url" class="w-full h-full object-cover" alt="">
+              <img v-if="producto.imagen_url" :src="producto.imagen_url" class="w-full h-full object-cover" :alt="producto.nombre">
             </div>
             <span class="flex-1 text-[13px] font-semibold truncate">{{ producto.nombre }}</span>
             <span class="text-[13px] font-bold shrink-0">${{ formatearPrecio(producto.precio_venta) }}</span>
@@ -117,7 +117,7 @@
               class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#F7F7F7] text-left"
             >
               <div class="w-9 h-9 shrink-0 bg-[#F4F4F4] rounded-md overflow-hidden flex items-center justify-center">
-                <img v-if="producto.imagen_url" :src="producto.imagen_url" class="w-full h-full object-cover" alt="">
+                <img v-if="producto.imagen_url" :src="producto.imagen_url" class="w-full h-full object-cover" :alt="producto.nombre">
               </div>
               <span class="flex-1 text-[13px] font-semibold truncate">{{ producto.nombre }}</span>
               <span class="text-[13px] font-bold shrink-0">${{ formatearPrecio(producto.precio_venta) }}</span>

@@ -20,7 +20,7 @@
         <div class="flex flex-col divide-y divide-[#EFEFEF] border-t border-b border-[#EFEFEF]">
           <div v-for="item in items" :key="item.producto_id" class="flex items-center gap-4 py-5">
             <div class="w-20 h-20 bg-[#F7F7F7] rounded-[10px] flex items-center justify-center text-[10px] uppercase text-[#C2C2C2] overflow-hidden shrink-0">
-              <img v-if="item.imagen_url" :src="item.imagen_url" class="w-full h-full object-cover" alt="">
+              <img v-if="item.imagen_url" :src="item.imagen_url" class="w-full h-full object-cover" :alt="item.nombre">
               <span v-else>Foto</span>
             </div>
 
@@ -30,7 +30,12 @@
             </div>
 
             <div class="flex items-center border border-[#E5E5E5] rounded-full shrink-0">
-              <button @click="actualizarCantidad(item.producto_id, item.cantidad - 1)" class="w-8 h-8 flex items-center justify-center text-base">−</button>
+              <button
+                @click="actualizarCantidad(item.producto_id, item.cantidad - 1)"
+                :disabled="item.cantidad <= 1"
+                class="w-8 h-8 flex items-center justify-center text-base disabled:opacity-30 disabled:cursor-not-allowed"
+                title="Bajar cantidad"
+              >−</button>
               <span class="w-7 text-center text-sm font-bold">{{ item.cantidad }}</span>
               <button @click="actualizarCantidad(item.producto_id, item.cantidad + 1)" class="w-8 h-8 flex items-center justify-center text-base">+</button>
             </div>
@@ -63,5 +68,5 @@ import SiteHeader from '../components/SiteHeader.vue'
 import SiteFooter from '../components/SiteFooter.vue'
 import { formatearPrecio } from '../utils/formato'
 
-const { items, cantidadTotal, totalPedido, actualizarCantidad, quitarProducto } = useCarrito()
+const { items, totalPedido, actualizarCantidad, quitarProducto } = useCarrito()
 </script>

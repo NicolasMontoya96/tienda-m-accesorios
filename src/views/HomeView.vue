@@ -46,7 +46,7 @@
                   v-if="productoActivo.imagen_url"
                   :src="productoActivo.imagen_url"
                   class="absolute inset-0 w-full h-full object-cover"
-                  alt=""
+                  :alt="productoActivo.nombre"
                 >
                 <span v-else class="absolute inset-0 flex items-center justify-center text-[11px] tracking-wider uppercase text-[#B0B0B0]">Foto de producto</span>
 

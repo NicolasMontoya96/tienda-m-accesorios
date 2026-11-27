@@ -6,7 +6,7 @@
         :src="producto.imagen_url"
         class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
         :class="{ 'grayscale opacity-60': producto.stock === 0 }"
-        alt=""
+        :alt="producto.nombre"
       >
       <span v-else :class="{ 'opacity-60': producto.stock === 0 }">Foto</span>
 
@@ -60,7 +60,8 @@
       <button
         v-if="producto.stock > 0"
         @click.stop="agregarRapido"
-        class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center hover:scale-110 transition-transform shrink-0"
+        :disabled="agregando"
+        class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center hover:scale-110 transition-transform shrink-0 disabled:opacity-60 disabled:hover:scale-100"
         aria-label="Agregar al carrito"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -70,7 +71,9 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import api from '../api/axios'
 import { useCarrito } from '../composables/useCarrito'
 import { useFavoritos } from '../composables/useFavoritos'
 import { useToast } from '../composables/useToast'
@@ -86,11 +89,33 @@ const { agregarProducto } = useCarrito()
 const { esFavorito, alternarFavorito } = useFavoritos()
 const { mostrarToast } = useToast()
 
+const agregando = ref(false)
+
 const verProducto = () => {
   router.push(`/producto/${props.producto.id}`)
 }
 
-const agregarRapido = () => {
+// Igual que en el detalle del producto: el catálogo se carga una sola vez
+// por sesión (useCatalogo), así que el stock que ve esta tarjeta puede
+// llevar rato desactualizado. Revalidamos contra el servidor antes de
+// agregar, en vez de confiar ciegamente en lo que ya está en pantalla.
+const agregarRapido = async () => {
+  agregando.value = true
+  try {
+    const res = await api.get(`/productos/tienda/${props.producto.id}`)
+    props.producto.stock = res.data.stock
+  } catch (e) {
+    // Si falla la revalidación (red, etc.) seguimos con el stock que ya
+    // teníamos en pantalla en vez de bloquear la compra por completo.
+  } finally {
+    agregando.value = false
+  }
+
+  if (props.producto.stock <= 0) {
+    mostrarToast('Este producto ya no tiene stock disponible.')
+    return
+  }
+
   agregarProducto(props.producto, 1)
   mostrarToast(`${props.producto.nombre} se agregó a tu carrito`)
 }
